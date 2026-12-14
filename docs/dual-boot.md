@@ -7,158 +7,139 @@
 - SSD 当前已有 Windows 和个人文件。
 - 目标：保留 Windows、个人文件和 Windows 恢复环境，安装 Arch Linux。
 - 目标引导：UEFI + GRUB。
-- 目标文件系统：新建 Linux 分区使用 Btrfs，创建 `@` 和 `@home` 子卷。
+- 目标文件系统：Btrfs，创建 `@` 和 `@home` 子卷。
+- 主安装路线参考 Shorin：优先创建独立 512 MiB Arch ESP，挂载到 `/efi`。
 
-本文件不假设用户磁盘的实际分区号、EFI 分区大小或空闲容量。
+## 1. 推荐布局
 
-## 1. 推荐方案
+只使用 Windows 磁盘管理压缩后产生的未分配空间。不要重建整盘 GPT，也不要删除现有分区。
 
-**主方案：复用 Windows EFI 分区，但不格式化；Arch 只在 Windows 压缩产生的未分配空间内创建 Linux 分区。**
-
-| 分区 | 文件系统/用途 | 操作 |
+| 分区 | 用途 | 操作 |
 |---|---|---|
-| Windows ESP | FAT32，保存 Windows Boot Manager | 保留原状，挂载到 Arch 的 `/efi`，不格式化 |
+| Windows ESP | Windows Boot Manager | 保留原样，不格式化 |
 | MSR | Windows 内部用途 | 不动 |
-| Windows 系统卷 | NTFS | 由 Windows 磁盘管理压缩，不在 Arch 中缩小 |
-| 个人数据卷 | NTFS/其他 | 不动 |
+| Windows NTFS 系统卷 | Windows | 仅由 Windows 磁盘管理压缩 |
+| 个人数据卷 | 个人文件 | 不动 |
 | Recovery | Windows 恢复 | 不动 |
-| 新 Linux 分区 | Btrfs | 在未分配空间创建并格式化 |
+| 新 Arch ESP | Arch GRUB EFI 文件 | 约 512 MiB，FAT32，挂载到 `/efi` |
+| 新 Arch Root | Arch 系统和 Home | 剩余计划空间，Btrfs |
 
-建议预留 200–300 GiB 给 Arch（以实际空闲容量为准）。容量不够时宁可减小 Linux 预留，也不要删除个人文件。
+200–300 GiB 可作为 Linux 空间规划参考，但要根据实际磁盘空闲容量和个人数据决定。容量不足时停止，不要删除文件来凑容量。
 
 ## 2. Windows 中释放空间
 
-1. 先把重要文件备份到其他物理设备。
-2. 执行 `manage-bde -status`，确认 BitLocker 状态并保存恢复密钥。
+1. 将重要文件备份到另一块物理设备或可靠云存储。
+2. 运行 `manage-bde -status`，检查 BitLocker/设备加密并安全保存恢复密钥。
 3. 关闭 Windows 快速启动。
-4. 打开“磁盘管理”，压缩有足够可用空间的 Windows 分区。
-5. 保留压缩后出现的“未分配”空间，不要新建 NTFS 卷。
+4. 打开“磁盘管理”，压缩有足够空间的卷。
+5. 保留“未分配”空间，不要新建 NTFS 卷。
 
-## 3. 安装介质确认磁盘
+## 3. Live 环境只读识别
 
-从 Arch ISO 以 UEFI 模式启动后：
-
-~~~bash
+```bash
 cat /sys/firmware/efi/fw_platform_size
-lsblk -e7 -o NAME,SIZE,TYPE,FSTYPE,FSVER,LABEL,PARTLABEL,UUID,MODEL,MOUNTPOINTS
-sudo fdisk -l
-~~~
+lsblk -e7 -o NAME,SIZE,TYPE,FSTYPE,PARTLABEL,UUID,MODEL,MOUNTPOINTS
+fdisk -l
+```
 
-必须确认 1 TB NVMe 的设备路径、Windows ESP、Windows NTFS 和 Recovery 分区。
+确认目标 NVMe、Windows ESP、MSR、NTFS、Recovery 和 Windows 释放出的未分配空间。分区号不可照抄教程示例。
 
-## 4. EFI 分区策略
+## 4. 创建独立 Arch ESP 与 Root
 
-### 4.1 复用 Windows ESP（主方案）
-
-挂载前可只读检查：
-
-~~~bash
-mkdir -p /mnt/esp-check
-mount -o ro /dev/<实际ESP分区> /mnt/esp-check
-df -h /mnt/esp-check
-find /mnt/esp-check/EFI -maxdepth 2 -type f
-umount /mnt/esp-check
-~~~
-
-确认有足够空间（建议至少 50 MiB 可用）且存在 `EFI/Microsoft`。安装时将其挂载到 `/mnt/efi`，绝不运行 mkfs。
-
-### 4.2 ESP 空间不足时
-
-停止主方案，不删除 Microsoft 文件，也不要格式化现有 ESP。可考虑在 Windows 释放的未分配空间中额外创建一个约 1 GiB 的独立 EFI System Partition，再把它挂载到 `/efi`。这需要在分区工具中准确设置 EFI System 类型，并只格式化新建的 EFI 分区。若不能明确识别分区，先不要继续。
-
-## 5. Linux 根分区
-
-在确认 GPT 分区表和未分配空间后，只在 Free space 中创建一个 Linux filesystem 分区。示例操作：
-
-~~~bash
+```bash
 cfdisk /dev/<实际NVMe整盘设备>
-~~~
+```
 
-- 不要对现有分区执行 Delete。
-- 不要创建新 GPT。
-- 只在 Free space 创建新分区。
-- 写入后使用 `lsblk -f` 重新确认新分区路径。
+只在 Free space 中创建：
 
-格式化仅针对新 Linux 分区：
+- 约 512 MiB，类型 EFI System。
+- 其余计划空间，类型 Linux filesystem。
 
-~~~bash
-mkfs.btrfs -L KREA_ROOT /dev/<新建Linux分区>
-~~~
+确认 Windows 原有分区没有被删除或改动后再 Write。重新用 `lsblk -f` 和 `fdisk -l` 记录新分区设备名。
 
-然后创建子卷：
+格式化仅针对新建分区：
 
-~~~bash
-mount /dev/<新建Linux分区> /mnt
+```bash
+mkfs.fat -F 32 -n KREA_EFI /dev/<新建Arch-ESP>
+mkfs.btrfs -L KREA_ROOT /dev/<新建Arch-Root>
+```
+
+**不要对 Windows ESP、NTFS、MSR 或 Recovery 分区运行 mkfs。**
+
+## 5. Btrfs 子卷与挂载
+
+```bash
+mount /dev/<新建Arch-Root> /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
+btrfs subvolume list /mnt
 umount /mnt
-~~~
 
-## 6. 挂载布局
+mount -t btrfs -o subvol=/@,compress=zstd /dev/<新建Arch-Root> /mnt
+mount --mkdir -t btrfs -o subvol=/@home,compress=zstd /dev/<新建Arch-Root> /mnt/home
+mount --mkdir /dev/<新建Arch-ESP> /mnt/efi
 
-~~~bash
-mount -o noatime,compress=zstd:3,subvol=@ /dev/<新建Linux分区> /mnt
-mkdir -p /mnt/home /mnt/efi
-mount -o noatime,compress=zstd:3,subvol=@home /dev/<新建Linux分区> /mnt/home
-mount /dev/<Windows现有ESP或新建ESP> /mnt/efi
-findmnt /mnt /mnt/home /mnt/efi
-~~~
+findmnt /mnt
+findmnt /mnt/home
+findmnt /mnt/efi
+```
 
-`/mnt/efi` 应显示 vfat/FAT32 EFI 分区；不要格式化它。
+确认挂载来源正确后再执行 pacstrap。
 
-## 7. 安装后的 fstab 验证
+## 6. 共享 Windows ESP 的备选方案
 
-在 Live 环境执行：
+Shorin 参考项目允许共享 Windows ESP，但不推荐。仅当未分配空间不足以创建独立 ESP、且 Windows ESP 有足够可用空间时才考虑。
 
-~~~bash
-genfstab -U /mnt > /mnt/etc/fstab
-cat /mnt/etc/fstab
-~~~
+共享时：
 
-必须看到根、home、EFI 三类挂载项。进入系统后还可以：
+- 将 Windows 原 ESP 挂载到 `/mnt/efi`。
+- **绝不格式化 Windows ESP。**
+- 检查 `EFI/Microsoft` 和 `EFI/BOOT/BOOTX64.EFI`。
+- 安装 GRUB 时使用独立的 bootloader ID。
+- 不执行 `grub-install --removable`，避免覆盖共享 ESP 的通用回退文件。
 
-~~~bash
-findmnt /
-findmnt /home
-findmnt /efi
-~~~
+不确定 ESP 内容或剩余空间时停止，不要删除 Windows EFI 文件。
 
-## 8. GRUB 与 Windows
+## 7. GRUB 与 Windows
 
-在 chroot 中安装 GRUB：
+在 chroot 中确认 `/efi` 挂载正确后：
 
-~~~bash
+```bash
 grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=KREAARCH
-~~~
+```
 
 启用 Windows 检测：
 
-~~~bash
+```bash
 nano /etc/default/grub
-~~~
+```
 
-确保有：
+确保：
 
-~~~text
+```text
 GRUB_DISABLE_OS_PROBER=false
-~~~
+```
 
 然后：
 
-~~~bash
+```bash
 os-prober
 grub-mkconfig -o /boot/grub/grub.cfg
-~~~
+```
 
-若 GRUB 没有列出 Windows，先检查 `/efi/EFI/Microsoft/Boot/bootmgfw.efi` 和 `os-prober` 输出。Windows Boot Manager 也可通过 UEFI 启动菜单单独启动。
+独立 Arch ESP 不包含 Windows 启动文件。若 os-prober 无法检测 Windows，需要确认 Windows ESP 可访问并检查 `EFI/Microsoft/Boot/bootmgfw.efi`。无论 GRUB 菜单是否出现 Windows，固件启动菜单中的 Windows Boot Manager 都应保留。
 
-## 9. 重要停止条件
+## 8. 24 GB 内存与 Swap
 
-- 不知道哪个是 ESP：停止。
-- 不确定哪个分区是新建 Linux 分区：停止。
-- Windows 文件未备份：停止。
-- BitLocker 恢复密钥不可用：停止。
-- EFI 空间不足：停止并规划独立 ESP。
-- 发现磁盘分区表不是预期 GPT：不要尝试转换或重建。
+按 Shorin 方案，24 GB 内存且不需要休眠到磁盘时，可跳过 `@swap` 子卷和硬盘 Swap，使用 ZRAM。若需要休眠，必须单独规划 Btrfs 兼容的 Swapfile、resume 参数和恢复测试，不要直接照搬通用 Swapfile 命令。
 
-分区号以现场 `lsblk` 输出为准，网上示例的 `nvme0n1p1` 不一定是你的 EFI 分区。
+## 9. 停止条件
+
+- 目标磁盘或分区无法明确识别。
+- Windows 个人文件没有独立备份。
+- BitLocker 恢复密钥不可用。
+- 未分配空间容量不足或位置不明确。
+- 不确定 ESP 是新建的还是 Windows 原有的。
+- cfdisk 中发现 Windows 分区会被删除或改变。
+
+遇到以上任一情况，不要格式化或写入分区表。
