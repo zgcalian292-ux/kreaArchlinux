@@ -26,12 +26,16 @@
 - [安装前准备清单](docs/preparation.md)
 - [硬件清单与适配](docs/hardware.md)
 - [Windows + Arch 双系统分区规划](docs/dual-boot.md)
-- [完整手动安装教程（逐步命令）](docs/installation.md)
+- [完整手动安装教程：依据 Shorin 安装路线](docs/installation.md)
 - [KDE Plasma、AMD 核显与网络配置](docs/kde-plasma.md)
 - [安装与启动故障排查](docs/troubleshooting.md)
 - [维护与故障排查](docs/maintenance.md)
 - [项目状态与验证记录](PROJECT_STATUS.md)
 - [kreaCloud 私有云子项目](kreaCloud/README.md)
+
+## 安装路线说明
+
+主安装流程参考 [SHORiN-KiWATA/Shorin-ArchLinux-Guide](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide) 的手动安装路线：UEFI/GPT、独立 ESP 挂载到 `/efi`、Btrfs 的 `@` 与 `@home` 子卷、GRUB、ZRAM 和 NetworkManager。针对本机已有 Windows 和个人文件的情况，指南额外加入了 Windows 压缩卷、仅在未分配空间创建新分区、识别 ESP 和格式化前复核等保护步骤。
 
 ## 重要安全约定
 
@@ -41,9 +45,9 @@
 4. 不将密码、令牌、私钥、邮件凭据、数据库转储或个人网络配置提交到 Git。
 5. 命令执行前核对设备名、挂载点和目标分区；破坏性操作必须由操作者再次确认。
 
-## 参考资料
+## 参考资料与许可
 
-本项目是针对上述设备整理的独立实践记录。双系统和 Arch 桌面使用主题参考了 [SHORiN-KiWATA/Shorin-ArchLinux-Guide](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide)，并将硬件适配和本机验证情况单独记录。参考项目采用 CC BY-SA 4.0；本仓库文档按 CC BY-SA 4.0 发布，具体见 [LICENSE](LICENSE)。
+本项目是针对上述设备整理的独立实践记录。双系统和 Arch 桌面使用主题参考了 [SHORiN-KiWATA/Shorin-ArchLinux-Guide](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide)。参考项目采用 CC BY-SA 4.0；本仓库相关文档按 CC BY-SA 4.0 发布，具体见 [LICENSE](LICENSE)。
 
 ## 贡献与修订
 
