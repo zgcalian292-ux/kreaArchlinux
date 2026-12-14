@@ -1,0 +1,48 @@
+# kreaArchlinux
+
+**机械革命无界 14X 上的 Arch Linux 双系统部署与维护记录。**
+
+本仓库记录目标硬件、Windows + Arch Linux 双系统规划、安装检查、KDE Plasma、AMD Radeon 780M、Realtek 网络设备以及日常维护方法。文档区分了**已知硬件信息、计划配置和待验证事项**，不会把尚未实测的配置写成成功结论。
+
+## 设备概况
+
+| 项目 | 配置 |
+|---|---|
+| 设备 | 机械革命无界 14X |
+| CPU | AMD Ryzen 7 8845HS，8 核 16 线程 |
+| 核显 | AMD Radeon 780M，RDNA 3，12 CU |
+| 内存 | 24 GB（12 GB × 2）DDR5-5600 |
+| SSD | 1 TB NVMe，PCIe 4.0 |
+| 无线网卡 | Realtek RTL8852BE，Wi-Fi 6 |
+| 有线网卡 | Realtek RTL8125，2.5GbE |
+| 蓝牙 | Bluetooth 5.2（与无线模块集成） |
+| 目标系统 | Arch Linux + Windows 双系统 |
+| 目标桌面 | KDE Plasma |
+
+> 以上硬件规格来自设备资料和用户提供的信息；具体 PCI ID、固件版本、BIOS 选项及驱动运行状态仍应在本机核验。
+
+## 文档导航
+
+- [硬件清单](docs/hardware.md)
+- [Windows + Arch 双系统分区规划](docs/dual-boot.md)
+- [安装流程与检查点](docs/installation.md)
+- [KDE Plasma 配置](docs/kde-plasma.md)
+- [维护与故障排查](docs/maintenance.md)
+- [项目状态与验证记录](PROJECT_STATUS.md)
+- [kreaCloud 私有云子项目](kreaCloud/README.md)
+
+## 重要安全约定
+
+1. Windows 和个人文件所在分区必须保留；安装前先完成独立备份。
+2. 不格式化 Windows EFI 分区，不根据示例猜测磁盘设备名。
+3. 分区操作前使用 `lsblk -f`、`blkid` 和安装介质确认实际磁盘。
+4. 不将密码、令牌、私钥、邮件凭据、数据库转储或个人网络配置提交到 Git。
+5. 命令执行前核对设备名、挂载点和目标分区；破坏性操作必须由操作者再次确认。
+
+## 参考资料
+
+本项目是针对上述设备整理的独立实践记录。双系统和 Arch 桌面使用主题参考了 [SHORiN-KiWATA/Shorin-ArchLinux-Guide](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide)，并将硬件适配和本机验证情况单独记录。参考项目采用 CC BY-SA 4.0；本仓库文档按 CC BY-SA 4.0 发布，具体见 [LICENSE](LICENSE)。
+
+## 贡献与修订
+
+欢迎提交 Issue 或 Pull Request。请在报告中提供命令、完整错误信息和环境版本；发布前请移除公网 IP、序列号、邮箱凭据及其他敏感信息。
