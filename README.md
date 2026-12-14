@@ -23,10 +23,12 @@
 
 ## 文档导航
 
-- [硬件清单](docs/hardware.md)
+- [安装前准备清单](docs/preparation.md)
+- [硬件清单与适配](docs/hardware.md)
 - [Windows + Arch 双系统分区规划](docs/dual-boot.md)
-- [安装流程与检查点](docs/installation.md)
-- [KDE Plasma 配置](docs/kde-plasma.md)
+- [完整手动安装教程（逐步命令）](docs/installation.md)
+- [KDE Plasma、AMD 核显与网络配置](docs/kde-plasma.md)
+- [安装与启动故障排查](docs/troubleshooting.md)
 - [维护与故障排查](docs/maintenance.md)
 - [项目状态与验证记录](PROJECT_STATUS.md)
 - [kreaCloud 私有云子项目](kreaCloud/README.md)
