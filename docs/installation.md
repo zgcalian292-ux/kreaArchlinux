@@ -138,7 +138,7 @@ cat /sys/firmware/efi/fw_platform_size
 loadkeys us
 timedatectl status
 lsblk -e7 -o NAME,SIZE,TYPE,FSTYPE,FSVER,LABEL,MODEL,MOUNTPOINTS
-sudo fdisk -l
+fdisk -l
 ```
 
 Arch ISO 默认通常已使用美式键盘。若需要临时切换键盘布局，可用 `localectl list-keymaps` 查看可用布局，再用 `loadkeys` 设置。
@@ -220,7 +220,7 @@ dmesg | grep -Ei 'rtw|firmware|wifi|wlan'
 
 ```bash
 lsblk -e7 -o NAME,SIZE,TYPE,FSTYPE,FSVER,LABEL,PARTLABEL,UUID,MODEL,MOUNTPOINTS
-sudo fdisk -l
+fdisk -l
 ```
 
 通常 NVMe 磁盘名称形如 `/dev/nvme0n1`，分区形如 `/dev/nvme0n1p1`。这只是命名示例，必须以你的输出为准。
@@ -286,7 +286,7 @@ cfdisk /dev/nvme0n1
 
 ```bash
 lsblk -e7 -o NAME,SIZE,TYPE,FSTYPE,PARTLABEL,MODEL
-sudo fdisk -l /dev/nvme0n1
+fdisk -l /dev/nvme0n1
 ```
 
 记下新创建的 Linux 分区和原有 ESP 分区的实际路径。后面命令中的 `ROOT_PART`、`ESP_PART` 必须替换成这两个真实路径。
