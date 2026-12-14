@@ -36,7 +36,7 @@
 在服务器本机执行：
 
 ~~~bash
-bash scripts/inventory.sh
+sudo bash scripts/inventory.sh
 ~~~
 
 脚本仅输出系统摘要、容器名称/镜像/状态/端口、Compose 项目和 Docker 网络；不会输出容器环境变量或密码。运行结果请先脱敏，再用于 Issue 或讨论。
