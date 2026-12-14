@@ -1,17 +1,57 @@
-# 硬件清单与适配记录
+# 机械革命无界 14X 硬件清单与 Arch Linux 适配
 
-## 已知硬件
+## 设备规格（用户提供）
 
-| 组件 | 用户提供的规格 | 本机核验 |
-|---|---|---|
-| 机型 | 机械革命无界 14X | 待补充 DMI 信息 |
-| CPU | AMD Ryzen 7 8845HS，Phoenix，4 nm，8C/16T，最高 5.1 GHz | 待核验 |
-| GPU | AMD Radeon 780M，RDNA 3，12 CU，共享内存 | 待核验 PCI ID |
-| 内存 | 24 GB（12 GB × 2）DDR5-5600 | 待核验实际频率 |
-| SSD | 1 TB NVMe，M.2 2280，PCIe 4.0 | 待核验型号与分区 |
-| Wi-Fi | Realtek RTL8852BE，Wi-Fi 6，2.4/5 GHz | 待核验驱动/固件 |
-| Ethernet | Realtek RTL8125，2.5GbE | 待核验驱动 |
-| Bluetooth | 5.2，与无线模块集成 | 待核验 |
+| 部件 | 规格 |
+|---|---|
+| 机型 | 机械革命无界 14X |
+| CPU | AMD Ryzen 7 8845HS，Phoenix，4 nm，8 核 16 线程，最高 5.1 GHz |
+| 核显 | AMD Radeon 780M，RDNA 3，12 CU，最高 2.7 GHz，共享系统内存 |
+| 内存 | 24 GB（12 GB × 2）DDR5-5600 |
+| SSD | 1 TB NVMe，M.2 2280，PCIe 4.0 |
+| Wi-Fi | Realtek RTL8852BE，Wi-Fi 6，双频 2.4/5 GHz |
+| 有线网卡 | Realtek RTL8125，2.5GbE |
+| 蓝牙 | Bluetooth 5.2，与无线网卡集成 |
+
+以上来自用户提供的设备配置截图，尚未代表 Linux 实测结果。
+
+## 驱动适配方向
+
+### AMD Ryzen 7 8845HS
+
+- 使用标准 Arch `linux` 内核。
+- 安装 `amd-ucode`。
+- 使用内核自带 AMD CPU 电源管理和调度支持。
+- 不需要额外安装 AMD CPU 闭源驱动。
+
+### AMD Radeon 780M
+
+- 内核驱动：amdgpu。
+- OpenGL：Mesa。
+- Vulkan：RADV（`vulkan-radeon`）。
+- 视频加速：Mesa VA-API 支持。
+- 不安装 NVIDIA 驱动。
+- 可用 `glxinfo -B`、`vulkaninfo --summary`、`vainfo` 验证。
+
+### Realtek RTL8852BE
+
+- 对应内核驱动属于 rtw89 系列。
+- 先用 `lspci -nnk` 确认实际绑定模块。
+- 优先使用官方内核和官方固件。
+- 不要在未确认模块状态前叠加 AUR/DKMS 驱动。
+- 不稳定时收集内核日志，再按 ArchWiki RTW89 章节逐项排查。
+
+### Realtek RTL8125
+
+- 先检查内核自带驱动绑定及协商速率。
+- 没有故障证据时不安装替代驱动。
+- 通过 `lspci -nnk`、`ip link` 和 `ethtool` 检查。
+
+### Bluetooth 5.2
+
+- 使用 BlueZ。
+- 安装 `bluez`、`bluez-utils`，启用 `bluetooth.service`。
+- 用 `bluetoothctl list` 验证控制器。
 
 ## 本机采集命令
 
@@ -24,17 +64,10 @@ lsblk -o NAME,SIZE,TYPE,FSTYPE,MODEL,MOUNTPOINTS
 sudo dmidecode -t system -t bios
 ~~~
 
-上述输出可能包含设备标识、序列号或磁盘布局。公开 Issue 前请先检查并删除敏感字段。
+公开输出前请移除序列号、UUID、网络标识和其他隐私信息。
 
-## 驱动方向
+## 验证记录
 
-- AMD Radeon 780M：优先使用 Arch 官方内核、Mesa 和 Linux firmware 软件包；不要安装 NVIDIA 驱动。
-- Realtek RTL8852BE：先检查内核是否绑定对应驱动，再核对 linux-firmware；不要在未确认内核状态前叠加多个 DKMS 驱动。
-- Realtek RTL8125：先检查内核模块绑定情况和链路协商速率。
-- Bluetooth：确认 BlueZ 服务、rfkill 状态和固件日志。
-
-## 验证记录模板
-
-| 日期 | 内核 | Mesa | Wi-Fi | 有线网络 | 蓝牙 | 备注 |
+| 日期 | 内核 | Mesa | Wi-Fi | Ethernet | Bluetooth | 备注 |
 |---|---|---|---|---|---|---|
-| 待填写 | 待填写 | 待填写 | 待验证 | 待验证 | 待验证 | 尚无完整实测记录 |
+| 待填写 | 待填写 | 待填写 | 待验证 | 待验证 | 待验证 | 等待本机实测 |
