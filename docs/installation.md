@@ -405,7 +405,7 @@ pacstrap -K /mnt \
   networkmanager sudo nano vim git \
   man-db man-pages texinfo \
   grub efibootmgr os-prober fuse3 ntfs-3g \
-  pciutils usbutils \
+  pciutils usbutils ethtool \
   bluez bluez-utils \
   pipewire pipewire-alsa pipewire-pulse wireplumber \
   sof-firmware alsa-ucm-conf \
