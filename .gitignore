@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+private/
+
+# Runtime and backup data
+backups/
+data/
+volumes/
+*.sql
+*.sql.gz
+*.dump
+*.tar
+*.tar.gz
+*.log
+
+# Local/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
