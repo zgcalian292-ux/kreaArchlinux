@@ -90,7 +90,7 @@ bluetoothctl list
 ## 7. 音频
 
 ~~~bash
-sudo pacman -S --needed pipewire pipewire-alsa pipewire-pulse wireplumber sof-firmware alsa-ucm-conf
+sudo pacman -S --needed pipewire pipewire-audio pipewire-alsa pipewire-pulse wireplumber sof-firmware alsa-ucm-conf
 ~~~
 
 用户会话启动后检查：
@@ -100,7 +100,7 @@ systemctl --user status pipewire pipewire-pulse wireplumber
 wpctl status
 ~~~
 
-PipeWire 通常由用户会话自动启动，不需要把用户服务错误地作为系统级服务启用。
+`pipewire-audio` 提供 PipeWire 音频处理支持；`pipewire-alsa` 和 `pipewire-pulse` 分别提供 ALSA 与 PulseAudio 兼容层。PipeWire 通常由用户会话自动启动，不需要把用户服务错误地作为系统级服务启用。
 
 ## 8. 性能模式
 
