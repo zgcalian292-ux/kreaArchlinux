@@ -1,6 +1,6 @@
 # 项目状态
 
-最后更新：2026-12-14
+最后更新：2026-12-16
 
 ## 已知设备信息
 
@@ -28,6 +28,19 @@
 - KDE Plasma 与硬件适配作为后续阶段。
 
 共享 Windows ESP 是备选路径；不得格式化 Windows ESP，也不得在共享 ESP 上盲目写入通用回退启动文件。
+
+## 2026-12-16 文档复核记录
+
+已对照当前 Arch Linux 官方安装文档、GRUB 文档、Btrfs 文档、ZRAM 文档及 Arch 软件包信息，修订以下内容：
+
+- 增加 `dosfstools`，并明确 `linux-firmware` 元包包含 Realtek 固件子包。
+- 明确 ESP 挂载点为 `/efi`，`/boot` 留在 Btrfs 根子卷内，保持 GRUB 方案前后一致。
+- 修正独立 ESP 下 Windows Boot Manager 不在 Arch ESP 的检测步骤：要求 Windows 原 ESP 可访问，提供只读临时挂载和手动 UEFI 链式启动项备用方案；共享 ESP 不重复挂载。
+- 补充 initramfs 文件验收与 ZRAM 首次启动检查。
+- KDE 音频组件增加 `pipewire-audio`。
+- 故障排查与准备清单同步更新。
+
+本次属于静态文档审查与官方资料核对，**没有在这台电脑上执行分区、格式化、安装、重启或双系统启动测试**。因此项目不能标记为“已实机验证”或承诺无条件完美部署。
 
 ## 尚待本机验证
 
