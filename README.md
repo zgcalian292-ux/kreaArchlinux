@@ -37,6 +37,10 @@
 
 主安装流程参考 [SHORiN-KiWATA/Shorin-ArchLinux-Guide](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide) 的手动安装路线：UEFI/GPT、独立 ESP 挂载到 `/efi`、Btrfs 的 `@` 与 `@home` 子卷、GRUB、ZRAM 和 NetworkManager。针对本机已有 Windows 和个人文件的情况，指南额外加入了 Windows 压缩卷、仅在未分配空间创建新分区、识别 ESP 和格式化前复核等保护步骤。
 
+## 安装文档核验说明
+
+2026-12-16 对主安装流程进行了命令与前后依赖复核，重点补充了 Windows 原 ESP 在 GRUB/os-prober 检测时的可访问性、共享 ESP 与独立 ESP 的分支、当前 PipeWire 音频组件和首次启动验收。该核验是文档与官方资料层面的检查，不代表已在本机重新分区、安装或实测启动；实际磁盘布局和硬件兼容仍须按检查清单验证。
+
 ## 重要安全约定
 
 1. Windows 和个人文件所在分区必须保留；安装前先完成独立备份。
