@@ -133,7 +133,7 @@ grub-mkconfig -o /boot/grub/grub.cfg
 umount /mnt/windows-esp
 ```
 
-如果仍未检测到，按主安装文档第 12.4 节配置 `/etc/grub.d/40_custom` 的 Windows UEFI 链式启动项，并重新运行 `grub-mkconfig`。不要把临时挂载写入 fstab。无论 GRUB 菜单是否出现 Windows，固件启动菜单中的 Windows Boot Manager 都应保留并单独测试。
+如果使用共享 Windows ESP，它已经挂载在 `/efi`，不要重复挂载同一分区，改为检查 `find /efi/EFI -maxdepth 4 -iname 'bootmgfw.efi'` 后执行 `os-prober` 和 `grub-mkconfig`。如果仍未检测到，按主安装文档第 12.4 节配置 `/etc/grub.d/40_custom` 的 Windows UEFI 链式启动项，并重新运行 `grub-mkconfig`。不要把临时挂载写入 fstab。无论 GRUB 菜单是否出现 Windows，固件启动菜单中的 Windows Boot Manager 都应保留并单独测试。
 
 ## 8. 24 GB 内存与 Swap
 
