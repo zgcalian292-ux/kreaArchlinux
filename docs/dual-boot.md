@@ -55,6 +55,8 @@ cfdisk /dev/<实际NVMe整盘设备>
 - 约 512 MiB，类型 EFI System。
 - 其余计划空间，类型 Linux filesystem。
 
+本仓库主方案将 Arch ESP 挂载到 `/efi`，`/boot` 留在 Btrfs 根子卷中；不要把它改挂载到 `/boot`。
+
 确认 Windows 原有分区没有被删除或改动后再 Write。重新用 `lsblk -f` 和 `fdisk -l` 记录新分区设备名。
 
 格式化仅针对新建分区：
@@ -120,14 +122,18 @@ nano /etc/default/grub
 GRUB_DISABLE_OS_PROBER=false
 ```
 
-然后：
+**独立 ESP 方案必须额外让 os-prober 能访问 Windows 原 ESP。** 在 chroot 中按实际设备名只读挂载：
 
 ```bash
+mkdir -p /mnt/windows-esp
+mount -o ro /dev/<Windows原ESP分区> /mnt/windows-esp
+find /mnt/windows-esp/EFI -maxdepth 4 -iname 'bootmgfw.efi'
 os-prober
 grub-mkconfig -o /boot/grub/grub.cfg
+umount /mnt/windows-esp
 ```
 
-独立 Arch ESP 不包含 Windows 启动文件。若 os-prober 无法检测 Windows，需要确认 Windows ESP 可访问并检查 `EFI/Microsoft/Boot/bootmgfw.efi`。无论 GRUB 菜单是否出现 Windows，固件启动菜单中的 Windows Boot Manager 都应保留。
+如果仍未检测到，按主安装文档第 12.4 节配置 `/etc/grub.d/40_custom` 的 Windows UEFI 链式启动项，并重新运行 `grub-mkconfig`。不要把临时挂载写入 fstab。无论 GRUB 菜单是否出现 Windows，固件启动菜单中的 Windows Boot Manager 都应保留并单独测试。
 
 ## 8. 24 GB 内存与 Swap
 
