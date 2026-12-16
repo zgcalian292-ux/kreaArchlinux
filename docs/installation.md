@@ -603,7 +603,7 @@ os-prober
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-独立 ESP 方案完成检测后卸载临时挂载（它不应写入 `/etc/fstab`）；共享 ESP 方案不要卸载 `/efi`：
+只有独立 ESP 方案执行以下卸载；共享 ESP 方案没有 `/mnt/windows-esp` 这个临时挂载，不要执行此命令，也不要卸载 `/efi`：
 
 ```bash
 umount /mnt/windows-esp
