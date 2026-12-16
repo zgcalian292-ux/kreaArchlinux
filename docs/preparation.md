@@ -51,7 +51,8 @@ ping -c 3 archlinux.org
 
 - [ ] UEFI 输出为 64。
 - [ ] 识别出 1 TB NVMe 目标盘。
-- [ ] 识别出 Windows 原 EFI 分区。
+- [ ] 识别出 Windows 原 EFI 分区，并记录设备路径、UUID 和容量。
+- [ ] 确认 Windows EFI 文件 `EFI/Microsoft/Boot/bootmgfw.efi` 存在；仅检查，不修改。
 - [ ] 识别出 Windows NTFS/MSR/Recovery 分区。
 - [ ] 识别出 Windows 释放的未分配空间。
 - [ ] 网络正常。
