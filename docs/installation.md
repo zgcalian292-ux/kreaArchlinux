@@ -580,12 +580,20 @@ GRUB_SAVEDEFAULT=true
 
 **关键：独立 ESP 方案下，Windows Boot Manager 位于 Windows 自己的 ESP。** GRUB 的 os-prober 需要能访问该 ESP；不能只检查 Arch 的 `/efi`。
 
-先在 Live 环境或 chroot 中用 `lsblk -f` / `blkid` 确认 Windows 原 ESP 的真实分区设备名。不要根据分区号猜测。然后在 chroot 中临时只读挂载它：
+先在 Live 环境或 chroot 中用 `lsblk -f` / `blkid` 确认 Windows 原 ESP 的真实分区设备名。不要根据分区号猜测。
+
+- **如果使用独立 Arch ESP**：在 chroot 中临时只读挂载 Windows 原 ESP：
 
 ```bash
 mkdir -p /mnt/windows-esp
 mount -o ro /dev/<Windows原ESP分区> /mnt/windows-esp
 find /mnt/windows-esp/EFI -maxdepth 4 -iname 'bootmgfw.efi'
+```
+
+- **如果使用共享 Windows ESP**：它已经挂载在 `/efi`，不要再次挂载同一分区；直接检查：
+
+```bash
+find /efi/EFI -maxdepth 4 -iname 'bootmgfw.efi'
 ```
 
 必须能看到 `EFI/Microsoft/Boot/bootmgfw.efi`，再执行：
@@ -595,7 +603,7 @@ os-prober
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-完成后卸载临时挂载（它不应写入 `/etc/fstab`）：
+独立 ESP 方案完成检测后卸载临时挂载（它不应写入 `/etc/fstab`）；共享 ESP 方案不要卸载 `/efi`：
 
 ```bash
 umount /mnt/windows-esp
