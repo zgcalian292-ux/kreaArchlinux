@@ -27,6 +27,7 @@
 
 - UEFI + GPT。
 - 在 Windows 压缩产生的未分配空间中安装 Linux，不重建整盘 GPT。
+- 本方案将 ESP 挂载到 `/efi`，`/boot` 保持在 Btrfs 根子卷内；GRUB 需要能够读取 Btrfs。不要把 ESP 误挂载到 `/boot`，否则会改变本指南的挂载布局。
 - **优先为 Arch 创建独立的 512 MiB EFI System Partition（ESP）**，挂载到 `/efi`。这是参考项目的推荐路线。
 - 其余本次释放出来的空间创建一个 Linux 根分区，格式化为 Btrfs。
 - Btrfs 至少创建 `@` 和 `@home` 两个子卷。
@@ -389,7 +390,7 @@ ls -la /mnt/efi
 ```bash
 pacstrap -K /mnt \
   base linux linux-firmware amd-ucode \
-  btrfs-progs networkmanager sudo vim nano \
+  btrfs-progs dosfstools networkmanager sudo vim nano \
   grub efibootmgr os-prober fuse3 \
   man-db man-pages texinfo \
   pciutils usbutils
@@ -577,14 +578,54 @@ GRUB_SAVEDEFAULT=true
 
 不建议盲目复制参考文档中所有内核参数（例如 watchdog 参数）；只有理解用途并确认设备需要时才添加。
 
-检测 Windows 并生成配置：
+**关键：独立 ESP 方案下，Windows Boot Manager 位于 Windows 自己的 ESP。** GRUB 的 os-prober 需要能访问该 ESP；不能只检查 Arch 的 `/efi`。
+
+先在 Live 环境或 chroot 中用 `lsblk -f` / `blkid` 确认 Windows 原 ESP 的真实分区设备名。不要根据分区号猜测。然后在 chroot 中临时只读挂载它：
+
+```bash
+mkdir -p /mnt/windows-esp
+mount -o ro /dev/<Windows原ESP分区> /mnt/windows-esp
+find /mnt/windows-esp/EFI -maxdepth 4 -iname 'bootmgfw.efi'
+```
+
+必须能看到 `EFI/Microsoft/Boot/bootmgfw.efi`，再执行：
 
 ```bash
 os-prober
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-如果 Windows 未出现在菜单中，先检查 ESP 中的 `EFI/Microsoft/Boot/bootmgfw.efi` 是否存在。独立 ESP 不包含 Windows EFI 文件时，os-prober 仍可能因 Windows ESP 未挂载而无法扫描；可临时只读挂载 Windows ESP 到单独目录确认其内容，再按实际情况配置 GRUB。不要复制、删除或格式化 Microsoft EFI 文件。
+完成后卸载临时挂载（它不应写入 `/etc/fstab`）：
+
+```bash
+umount /mnt/windows-esp
+```
+
+如果 `os-prober` 仍未检测到 Windows，可在 `/etc/grub.d/40_custom` 末尾添加手动链式启动项。先取得 Windows ESP 的 UUID：
+
+```bash
+blkid -s UUID -o value /dev/<Windows原ESP分区>
+```
+
+将下方 `<Windows-ESP-UUID>` 替换为实际 UUID（不要保留尖括号）：
+
+```bash
+menuentry 'Windows Boot Manager (UEFI)' {
+    insmod part_gpt
+    insmod fat
+    insmod chain
+    search --no-floppy --fs-uuid --set=root <Windows-ESP-UUID>
+    chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+}
+```
+
+然后重新生成配置：
+
+```bash
+grub-mkconfig -o /boot/grub/grub.cfg
+```
+
+不要复制、删除、改名或格式化 Microsoft EFI 文件。无论 GRUB 菜单是否包含 Windows，都应保留并测试固件中的 Windows Boot Manager。
 
 ### 12.5 初始化 GRUB saved-entry 环境块（可选）
 
@@ -631,7 +672,7 @@ compression-algorithm = zstd
 EOF
 ```
 
-该配置将 ZRAM 逻辑容量设为物理内存的一半。ZRAM 使用内存压缩，不等于磁盘 Swap，也不能单独满足休眠到磁盘需求。
+该配置将 ZRAM 逻辑容量设为物理内存的一半（本机 24 GB 内存约对应 12 GB 的 ZRAM 逻辑容量；并非开机即预留等量物理内存）。ZRAM 使用内存压缩，不等于磁盘 Swap，也不能单独满足休眠到磁盘需求。首次启动后用 `zramctl` 和 `swapon --show` 检查设备是否创建并启用。
 
 参考项目还建议通过内核参数禁用 zswap。zswap 与 ZRAM 的组合取决于内核和系统策略；本指南不强制追加 `zswap.enabled=0`，如要采用该设置，应先理解影响并在 GRUB 配置修改后重新生成配置。
 
@@ -663,9 +704,12 @@ NetworkManager 可在首次启动后用 `nmtui` 连接 Wi-Fi。
 
 ```bash
 cat /etc/fstab
-pacman -Q linux linux-firmware amd-ucode btrfs-progs grub networkmanager
+pacman -Q linux linux-firmware amd-ucode btrfs-progs dosfstools grub networkmanager
 systemctl is-enabled NetworkManager
+ls -lh /boot/vmlinuz-linux /boot/initramfs-linux.img
 ```
+
+`pacstrap` 安装 `linux` 时通常会通过包管理器钩子生成 initramfs；如果上述文件缺失或你修改过 mkinitcpio 配置，再检查 `/etc/mkinitcpio.conf` 并执行 `mkinitcpio -P`。不要在没有报错依据时反复重建 initramfs。
 
 退出 chroot：
 
