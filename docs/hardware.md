@@ -37,7 +37,7 @@
 
 - 对应内核驱动属于 rtw89 系列。
 - 先用 `lspci -nnk` 确认实际绑定模块。
-- 优先使用官方内核和官方固件。
+- 优先使用官方内核和官方固件；Arch 的 `linux-firmware` 默认元包包含 `linux-firmware-realtek`，其中提供 rtw89 固件文件。
 - 不要在未确认模块状态前叠加 AUR/DKMS 驱动。
 - 不稳定时收集内核日志，再按 ArchWiki RTW89 章节逐项排查。
 
