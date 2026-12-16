@@ -45,13 +45,12 @@ ls /efi/EFI
 ## 5. GRUB 没有 Windows 菜单项
 
 ~~~bash
-find /efi/EFI -maxdepth 3 -iname 'bootmgfw.efi'
 grep GRUB_DISABLE_OS_PROBER /etc/default/grub
-os-prober
-grub-mkconfig -o /boot/grub/grub.cfg
+findmnt /efi
+lsblk -f
 ~~~
 
-确保 `/efi/EFI/Microsoft/Boot/bootmgfw.efi` 存在。若仍未出现 Windows 项，先通过 UEFI 启动菜单选择 Windows Boot Manager；不要删除 Microsoft EFI 文件。
+共享 ESP 布局下，检查 `/efi/EFI/Microsoft/Boot/bootmgfw.efi`。独立 ESP 布局下，Windows 启动文件位于 Windows 原 ESP；按主安装文档第 12.4 节将其临时只读挂载到 `/mnt/windows-esp` 后，再执行 `os-prober` 和 `grub-mkconfig`。若仍未出现 Windows 项，可按主安装文档配置手动 UEFI 链式启动项。先通过 UEFI 启动菜单确认 Windows Boot Manager 仍可独立启动；不要删除或格式化 Microsoft EFI 文件。
 
 ## 6. 开机直接进入 Windows
 
